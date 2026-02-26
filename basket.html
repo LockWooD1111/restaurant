@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="index.html">Main</a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+              <li class="nav-item">
+                <a class="nav-link" href="basket.html">Basket</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    
+    <header></header>
+
+    <section class="container mt-3">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="products"></tbody>
+        </table>
+        <div class="d-flex justify-content-end mt-3">
+            <div class="text-end">
+              <h5 id="total">Total: $0</h5>
+              <button class="btn btn-success">Order</button>
+            </div>
+          </div>          
+    </section>
+    
+    <script>
+        axios.get("https://restaurant.stepprojects.ge/api/Baskets/GetAll").then(function(response) {
+            var data = response.data;
+            var total = 0;
+            data.forEach(function(item, index) {
+                var tr = document.createElement("tr");
+
+                var td1 = document.createElement("td");
+                var td2 = document.createElement("td");
+                var td3 = document.createElement("td");
+                var td4 = document.createElement("td");
+                var td5 = document.createElement("td");
+
+                td1.textContent = index + 1;
+
+                var img = document.createElement("img");
+                img.src = item.product.image;
+                img.setAttribute("width", "50px");
+                img.setAttribute("height", "50px");
+
+                var name = document.createElement("span");
+                name.textContent = item.product.name;
+
+                var price = document.createElement("p");
+                price.textContent = "$" + item.product.price;
+
+                td4.textContent = item.quantity;
+
+                var deleteButton = document.createElement("button");
+                deleteButton.className = "btn btn-danger";
+                deleteButton.textContent = "delete";
+
+                deleteButton.onclick = function() {
+                    axios.delete("https://restaurant.stepprojects.ge/api/Baskets/DeleteProduct/" + item.product.id).then(function(response) {
+                        window.alert("deleted");
+                        window.location.reload();
+                    }).catch(function(error) {
+                        window.alert("can't delete");
+                    });
+                }
+
+                td3.appendChild(price);
+
+                td2.appendChild(img);
+                td2.appendChild(name);
+
+                td5.appendChild(deleteButton);
+
+                tr.appendChild(td1);
+                tr.appendChild(td2);
+                tr.appendChild(td3);
+                tr.appendChild(td4);
+                tr.appendChild(td5);
+
+                var price = Number(item.product.price);
+                var quantity = Number(item.quantity);
+                total += price * quantity;
+
+                document.getElementById("products").appendChild(tr);
+            })
+
+            document.getElementById("total").textContent = "Total: $" + total;
+
+        }).catch(function(error) {
+            console.log(error);
+        });
+    </script>
+</body>
+</html>
